@@ -1,6 +1,6 @@
 # The Vault
 
-This repository contains an encrypted snapshot of the complete tracked source at revision `65619c7`.
+This repository contains an encrypted snapshot of the complete tracked source at revision `230e588`.
 
 ## Decrypt the source
 
@@ -16,5 +16,5 @@ Keep the identity file private.
 SHA-256 of the encrypted archive
 
 ```
-de92d70e77e56dc5ec69c1513ab2aed577e619ad2748f225b52cddc2818f83fd
+31c3ec860a3236e0991390e78984ffd968ff909305a64895a436437c426fa031
 ```
