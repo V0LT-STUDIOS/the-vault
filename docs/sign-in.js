@@ -136,6 +136,7 @@ async function openDirectory(identity) {
   template.innerHTML = html;
   document.body.replaceChildren(template.content);
   window.vaultCardImages = images;
+  window.reportVaultBlockedLink = url => post('report-block', { email: identity.email, url }, identity.session);
   const scriptUrl = URL.createObjectURL(new Blob([script], { type: 'text/javascript' }));
   try {
     await import(scriptUrl);
