@@ -204,7 +204,11 @@ async function requestEmail(email) {
       ? 'Delivery is taking longer than expected. If a code arrives, enter it here. Wait a minute before requesting another.'
       : 'Check your inbox for the newest code.';
   } catch (error) {
-    if (error.status === 429) {
+    if (error.state === 'blocked') {
+      challenge = null;
+      writeTabStorage(challengeKey, null);
+      showBlocked();
+    } else if (error.status === 429) {
       showBlocked('The bouncer needs a minute. Too many code requests came in. Wait a few minutes and try again.');
     } else {
       pendingStatus.textContent = error.message + ' If a code arrives, you can still enter it here.';
