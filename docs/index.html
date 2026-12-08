@@ -4,45 +4,65 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#100d0b">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'unsafe-inline'; img-src data:; connect-src https://the-vault-game-directory.brandon624.chatgpt.site; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src data:; connect-src https://the-vault-game-directory.brandon624.chatgpt.site; base-uri 'none'; form-action 'none'">
 <title>The Vault</title>
-<style>
-:root { color-scheme: dark; font-family: system-ui,sans-serif; background: #100d0b; color: #f8efe6; }
-body { margin: 0; }
-.vault-login { box-sizing: border-box; min-height: 100svh; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse at 50% 40%, #3e2016, transparent 66%); }
-.vault-panel { box-sizing: border-box; width: min(100%, 505px); padding: clamp(24px, 7vw, 48px); border: 1px solid #82523a; border-radius: 14px; background: #18110e; box-shadow: 0 24px 80px #0008; }
-.vault-panel h1 { margin: 0 0 15px; font-size: clamp(3rem, 9vw, 4.8rem); line-height: .95; letter-spacing: -.085em; }
-.vault-panel h1 span { color: #ff8157; }
-.vault-panel p { color: #d9c5b7; line-height: 1.55; }
-.vault-panel label { display: block; font-weight: 650; margin-bottom: 6px; }
-.vault-panel input { box-sizing: border-box; width: 100%; margin-bottom: 12px; border: 1px solid #a36d54; border-radius: 5px; padding: 11px; background: #1e1511; color: inherit; font: inherit; }
-.vault-panel button { min-height: 44px; padding: 0 16px; border-radius: 5px; border: none; background: #ff8157; color: #210d06; font: 800 .94rem system-ui,sans-serif; cursor: pointer; }
-.vault-panel button:hover { background: #ffab8a; }
-.vault-panel button:disabled { cursor: wait; opacity: .68; }
-.vault-panel :focus-visible { outline: 2px solid #fff0e1; outline-offset: 4px; }
-.vault-panel form + form { margin-top: 20px; }
-.vault-panel #login-status:empty { display: none; }
-.vault-panel #login-status { margin-bottom: 0; color: #ffc5b1; }
-</style>
-<script src="sign-in.js?v=ffb8c8b" type="module"></script>
+<link rel="stylesheet" href="access.css?v=e8e2103">
+<script src="sign-in.js?v=e8e2103" type="module"></script>
 </head>
 <body>
 <main class="vault-login">
-  <section class="vault-panel" aria-labelledby="heading">
-    <h1 id="heading">The <span>Vault</span></h1>
+  <section class="vault-panel" id="screen-loading" aria-labelledby="loading-heading" aria-busy="true">
+    <div class="access-emblem loading-emblem" aria-hidden="true"><i></i><b></b></div>
+    <h1 id="loading-heading">The <em>Vault</em></h1>
+    <p>Warming up the locks…</p>
+    <div class="access-meter" aria-hidden="true"><i></i></div>
+    <noscript><p>Turn on JavaScript to open The Vault.</p></noscript>
+  </section>
+
+  <section class="vault-panel" id="screen-login" aria-labelledby="login-heading" hidden>
+    <div class="access-emblem login-emblem" aria-hidden="true"><i></i><b></b></div>
+    <h1 id="login-heading">The <em>Vault</em></h1>
     <p>Enter your email to request a one-time code.</p>
     <form id="email-form">
       <label for="email">Email address</label>
       <input id="email" type="email" autocomplete="email" autocapitalize="none" maxlength="254" required>
       <button type="submit">Email me a code</button>
     </form>
-    <form id="code-form" hidden>
+    <p class="access-status" id="login-status" role="status"></p>
+  </section>
+
+  <section class="vault-panel" id="screen-pending" aria-labelledby="pending-heading" hidden>
+    <div class="access-emblem pending-emblem" aria-hidden="true"><i></i><b></b><span>···</span></div>
+    <h2 id="pending-heading">Waiting on <em>access.</em></h2>
+    <p>If your email is approved, your code will arrive in your inbox. New addresses wait for the owner to approve them.</p>
+    <form id="code-form">
       <label for="code">Six-digit code</label>
       <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
       <button type="submit">Unlock The Vault</button>
     </form>
-    <p id="login-status" role="status"></p>
-    <noscript><p>Turn on JavaScript to unlock The Vault.</p></noscript>
+    <div class="access-actions">
+      <button id="resend-code" class="secondary" type="button">Send another code</button>
+      <button id="change-email" class="quiet" type="button">Use another email</button>
+    </div>
+    <p class="access-status" id="pending-status" role="status"></p>
+    <button id="open-help" class="quiet access-footer" type="button">Already open somewhere?</button>
+  </section>
+
+  <section class="vault-panel blocked-panel" id="screen-blocked" aria-labelledby="blocked-heading" hidden>
+    <div class="access-emblem blocked-emblem" aria-hidden="true"><i></i><b></b><span>×</span></div>
+    <h2 id="blocked-heading">The bouncer <em>said nope.</em></h2>
+    <p id="blocked-copy">Your access was blocked. Ask the Vault owner to check your approval.</p>
+    <button id="blocked-back" class="secondary" type="button">Back to sign-in</button>
+  </section>
+
+  <section class="vault-panel tab-panel" id="screen-tab" aria-labelledby="tab-heading" hidden>
+    <div class="access-emblem tab-emblem" aria-hidden="true"><i></i><b></b><span>⌁</span></div>
+    <h2 id="tab-heading">One Vault <em>per human.</em></h2>
+    <p id="tab-copy">The Vault is already open in another tab. It refuses to clone you. Close that tab or sign out there, then try again.</p>
+    <div class="access-actions">
+      <button id="check-tab" type="button">Try again</button>
+      <button id="tab-back" class="quiet" type="button">Back to sign-in</button>
+    </div>
   </section>
 </main>
 </body>

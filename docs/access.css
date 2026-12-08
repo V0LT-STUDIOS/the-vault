@@ -1,0 +1,133 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #100d0b;
+  color: #f8efe6;
+}
+body { margin: 0; }
+[hidden] { display: none !important; }
+.vault-login {
+  --access-accent: #ff875f;
+  box-sizing: border-box;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 42%, #4c2417, #1c100b 45%, #100d0b 76%);
+}
+.vault-login::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent 0 38px, #ffb89911 39px 40px),
+    repeating-linear-gradient(90deg, transparent 0 38px, #ffb89911 39px 40px);
+  mask-image: radial-gradient(ellipse at center, #000 12%, transparent 75%);
+}
+.vault-panel {
+  box-sizing: border-box;
+  width: min(100%, 550px);
+  padding: clamp(23px, 6vw, 45px);
+  border: 1px solid color-mix(in srgb, var(--access-accent) 45%, #30211c);
+  border-radius: 15px;
+  background: #18110ef2;
+  box-shadow: 0 25px 80px #000a, inset 0 1px #ffffff13;
+  animation: access-enter .36s cubic-bezier(.17,.73,.23,1) both;
+}
+@keyframes access-enter { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+.vault-panel h1, .vault-panel h2 {
+  margin: 20px 0 12px;
+  font-size: clamp(2.35rem, 8vw, 4.6rem);
+  line-height: .91;
+  letter-spacing: -.084em;
+}
+.vault-panel em { color: var(--access-accent); font-style: normal; }
+.vault-panel p { margin: 0 0 18px; color: #dec8ba; line-height: 1.55; }
+.vault-panel label { display: block; font-weight: 750; margin-bottom: 7px; }
+.vault-panel input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 13px;
+  border: 1px solid #9e6953;
+  border-radius: 6px;
+  padding: 11px;
+  background: #201610;
+  color: inherit;
+  font: inherit;
+}
+#code { max-width: 15ch; display: block; font-family: ui-monospace, monospace; letter-spacing: .18em; }
+.vault-panel button {
+  min-height: 43px;
+  padding: 0 15px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: var(--access-accent);
+  color: #1e0b08;
+  font: 780 .94rem system-ui, sans-serif;
+  cursor: pointer;
+}
+.vault-panel button:hover { filter: brightness(1.16); }
+.vault-panel button:disabled { cursor: wait; opacity: .65; }
+.vault-panel :focus-visible { outline: 2px solid #fff0e1; outline-offset: 4px; }
+.vault-panel .secondary { color: var(--access-accent); background: #261814; border-color: #744c3a; }
+.vault-panel .quiet { color: #dec8ba; background: transparent; padding-inline: 5px; text-decoration: underline; text-underline-offset: 3px; }
+.access-actions { display: flex; gap: 9px 14px; flex-wrap: wrap; align-items: center; margin-top: 13px; }
+.vault-panel .access-status { margin: 13px 0 0; color: #ffd4bf; }
+.vault-panel .access-status:empty { display: none; }
+.vault-panel .access-footer { margin-top: 9px; }
+.access-emblem {
+  width: 75px;
+  height: 75px;
+  border: 1px solid color-mix(in srgb, var(--access-accent) 70%, #281611);
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  color: var(--access-accent);
+  background: radial-gradient(ellipse at 38% 30%, #80402c, #231613 72%);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--access-accent) 25%, transparent);
+}
+.access-emblem i, .access-emblem b, .access-emblem span { position: absolute; }
+.loading-emblem i, .login-emblem i {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 2px dashed currentColor;
+}
+.loading-emblem i { animation: access-spin 3s linear infinite; }
+.loading-emblem b, .login-emblem b {
+  width: 32px;
+  height: 32px;
+  border: 2px solid;
+  border-radius: 50%;
+  background: radial-gradient(circle, currentColor 0 12%, transparent 14% 100%),
+    repeating-conic-gradient(from 20deg, currentColor 0 4deg, transparent 5deg 45deg);
+}
+.loading-emblem b { animation: access-spin 1.65s cubic-bezier(.2,.7,.3,1) infinite; }
+@keyframes access-spin { to { rotate: 1turn; } }
+.access-meter { height: 3px; background: #4a2b22; border-radius: 20px; overflow: hidden; }
+.access-meter i { display: block; width: 44%; height: 100%; background: var(--access-accent); animation: access-scan .95s ease-in-out infinite alternate; }
+@keyframes access-scan { from { translate: -35%; } to { translate: 165%; } }
+.pending-emblem { --access-accent: #ffd386; }
+.pending-emblem i {
+  width: 44px;
+  height: 29px;
+  border: 2px solid;
+  border-radius: 6px;
+  animation: access-float 2.1s ease-in-out infinite alternate;
+}
+.pending-emblem span { font: 900 2rem/1 monospace; top: 16px; animation: access-float 2.1s ease-in-out infinite alternate; }
+@keyframes access-float { to { translate: 0 -4px; } }
+.blocked-panel { --access-accent: #ff867b; }
+.blocked-emblem i, .tab-emblem i, .tab-emblem b { width: 37px; height: 33px; border: 2px solid; border-radius: 8px; }
+.blocked-emblem span { font: 900 2.5rem/1 system-ui; margin-top: -5px; transform: rotate(-10deg); }
+.tab-panel { --access-accent: #b3c6ff; }
+.tab-emblem { background: radial-gradient(ellipse at 40% 30%, #46466f, #18182c 76%); }
+.tab-emblem i { translate: -6px -5px; opacity: .45; }
+.tab-emblem b { translate: 6px 5px; background: #25263d; }
+.tab-emblem span { translate: 6px 4px; font: 850 2rem/1 monospace; }
+@media (prefers-reduced-motion: reduce) {
+  .vault-panel, .access-emblem *, .access-meter i { animation: none; }
+}
