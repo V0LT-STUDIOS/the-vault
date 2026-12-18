@@ -2,6 +2,7 @@ const api = 'https://the-vault-game-directory.brandon624.chatgpt.site/github/';
 const storageKey = 'the-vault-session-v1';
 const challengeKey = 'the-vault-challenge-v1';
 const screenKey = 'the-vault-return-screen';
+const rememberedEmailKey = 'the-vault-remembered-email';
 const codeLifetime = 10 * 60 * 1000;
 const emailForm = document.querySelector('#email-form');
 const codeForm = document.querySelector('#code-form');
@@ -81,7 +82,7 @@ async function post(action, body, session) {
       body: JSON.stringify(body),
       headers,
       redirect: 'error',
-      credentials: 'omit',
+      credentials: ['verify', 'resume', 'sign-out'].includes(action) ? 'include' : 'omit',
       signal: AbortSignal.timeout(20000),
     });
   } catch {
@@ -109,8 +110,26 @@ function writeTabStorage(key, value) {
   }
 }
 
+function rememberedEmail() {
+  try {
+    return localStorage.getItem(rememberedEmailKey);
+  } catch {
+    return null;
+  }
+}
+
+function rememberEmail(email) {
+  try {
+    if (email) localStorage.setItem(rememberedEmailKey, email);
+    else localStorage.removeItem(rememberedEmailKey);
+  } catch {
+    // The current tab can still use its OTP session.
+  }
+}
+
 function returnToLogin(screen) {
   writeTabStorage(storageKey, null);
+  if (screen === 'blocked') rememberEmail(null);
   if (screen) writeTabStorage(screenKey, screen);
   releaseTab();
   location.replace(location.pathname + location.search);
@@ -123,6 +142,11 @@ async function openDirectory(identity) {
   }
   let content;
   try {
+    if (!identity.session) {
+      const { session } = await post('resume', { email: identity.email });
+      identity = { email: identity.email, session };
+      writeTabStorage(storageKey, identity);
+    }
     content = await post('directory', { email: identity.email }, identity.session);
   } catch (error) {
     releaseTab();
@@ -141,6 +165,7 @@ async function openDirectory(identity) {
   try {
     await import(scriptUrl);
   } catch {
+    rememberEmail(null);
     returnToLogin();
     return;
   } finally {
@@ -151,6 +176,7 @@ async function openDirectory(identity) {
     button.disabled = true;
     try {
       await post('sign-out', { email: identity.email }, identity.session);
+      rememberEmail(null);
       returnToLogin();
     } catch {
       button.disabled = false;
@@ -260,6 +286,7 @@ codeForm.addEventListener('submit', async event => {
     }
     const { session } = await post('verify', { ...challenge, code: codeField.value.trim() });
     const newIdentity = { email: challenge.email, session };
+    rememberEmail(challenge.email);
     writeTabStorage(storageKey, newIdentity);
     writeTabStorage(challengeKey, null);
     await openDirectory(newIdentity);
@@ -278,11 +305,18 @@ async function restoreDirectory(identity) {
     await openDirectory(identity);
   } catch (error) {
     if (error.status === 401) writeTabStorage(storageKey, null);
-    if (error.state === 'blocked') showBlocked();
-    else {
-      showScreen('login');
-      loginStatus.textContent = error.message;
+    if (error.state === 'blocked') {
+      rememberEmail(null);
+      showBlocked();
+      return;
     }
+    if (error.status === 401 && rememberedEmail() === identity.email) {
+      if (identity.session) return restoreDirectory({ email: identity.email });
+      rememberEmail(null);
+    }
+    emailField.value = identity.email;
+    showScreen('login');
+    loginStatus.textContent = error.message;
   }
 }
 
@@ -290,7 +324,8 @@ checkButton.addEventListener('click', async () => {
   checkButton.disabled = true;
   try {
     const identity = readTabStorage(storageKey);
-    if (accessInOtherTab && identity?.email && identity.session) await restoreDirectory(identity);
+    const email = rememberedEmail();
+    if (accessInOtherTab && (identity?.email || email)) await restoreDirectory(identity?.email ? identity : { email });
     else if (challenge?.email || emailField.value) await requestEmail(challenge?.email || emailField.value.trim().toLowerCase());
     else showScreen('login');
   } finally {
@@ -305,5 +340,10 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 setTimeout(() => {
   if (returnScreen === 'blocked') showBlocked();
   else if (identity?.email && identity.session) restoreDirectory(identity);
-  else showScreen(challenge ? 'pending' : 'login');
+  else if (challenge) showScreen('pending');
+  else {
+    const email = rememberedEmail();
+    if (email) restoreDirectory({ email });
+    else showScreen('login');
+  }
 }, reducedMotion ? 0 : 650);
